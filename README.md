@@ -123,28 +123,22 @@ Any client that speaks Streamable HTTP and supports OAuth needs only the server 
 
 ## Tools
 
-Every connection lists the tools that read:
+Every connection lists the tools that read, one per resource. Each takes an `action`, which picks one operation:
 
-| Tool | What it answers |
+| Tool | Actions |
 | --- | --- |
-| `listSites` | The sites the connection reaches. Every other site tool takes one of them as `site` |
-| `listSiteOverviews` | Recent traffic for every site at once |
-| `getSite` | One site's settings |
-| `getInstallStatus` | Whether the site's tracker works: first and last event, refused hosts, filtered events |
-| `getStats` | Every report on the dashboard, picked by `report`: overview, timeseries, realtime, pages, sources, devices, locations, campaigns, events, properties, goals, revenue, products, attribution, bots and MCP tool calls |
-| `getFilterValues`, `getCatalog` | The values a filter takes, and the pages and events a site has ever sent |
-| `listNotes`, `listGoals`, `listFunnels`, `listReports` | A site's chart notes, goals, saved funnels and saved reports |
-| `getFunnel`, `getFunnelPreview` | A saved funnel's conversion, or a funnel's steps checked before saving |
-| `getReportResults` | A saved report's figures |
-| `getUsage` | The workspace's event usage |
+| `sites_read` | `list` the sites the connection reaches (every other site action takes one as `site`), `get` one site's settings, `get_install_status` of its tracker, `get_filter_values` a filter takes, and `get_catalog` of the pages and events a site has ever sent |
+| `stats_read` | Every report on the dashboard: `get_overview`, `get_timeseries`, `get_realtime`, `get_pages`, `get_sources`, `get_devices`, `get_locations`, `get_campaigns`, `get_events`, `get_event`, `get_properties`, `get_conversions`, `get_revenue`, `get_products`, `get_attribution`, `get_bots` and `get_tool_calls`. Also `list_sites`, recent traffic for every site at once, and `get_funnel`, a funnel's steps checked before saving |
+| `notes_read`, `goals_read` | `list` a site's chart notes or goals |
+| `funnels_read`, `reports_read` | `list` a site's saved funnels or reports, and `get_results` of one |
+| `usage_read` | `get` the workspace's event usage |
 
-A connection that may make changes also lists these:
+A connection that may make changes also lists a write tool per resource:
 
-| Tool | What it does |
+| Tool | Actions |
 | --- | --- |
-| `saveNote`, `saveGoal`, `saveFunnel`, `saveReport` | Creates a row, or updates the row whose `id` the call passes |
-| `saveSite` | Creates a site, or updates the site the call passes as `site` |
-| `deleteNote`, `deleteGoal`, `deleteFunnel`, `deleteReport` | Deletes a row |
+| `notes_write`, `goals_write`, `funnels_write`, `reports_write` | `create`, `update` the row whose id the call passes, such as `goalId`, and `delete` |
+| `sites_write` | `create`, and `update` the site the call passes as `site` |
 
 Each tool call counts against the hourly limits of the connection and the workspace. The [MCP docs](https://highseat.com/docs/api/mcp) cover the limits, errors and each tool's parameters.
 
@@ -153,7 +147,7 @@ Each tool call counts against the hourly limits of the connection and the worksp
 The plugins in this repository add three skills, for clients that load skills (Claude Code, Cursor, Kiro and Gemini CLI):
 
 - `weekly-traffic-review`: the last seven days of a site against the week before, with top pages, sources, goals and notes.
-- `install-and-verify`: installs the tracker on a site and checks with `getInstallStatus` that events arrive.
+- `install-and-verify`: installs the tracker on a site and checks its install status until events arrive.
 - `explain-traffic-change`: finds the source, page or country behind a sudden rise or drop.
 
 ## Files
